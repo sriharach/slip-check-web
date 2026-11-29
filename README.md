@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
-
 ## Getting Started
 
 First, run the development server:
 
 ```bash
-npm run dev
-# or
 yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+# Thai Bank Slip Authenticity Verification
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+แอปพลิเคชันสำหรับตรวจสอบความถูกต้องแท้จริงของสลิปโอนเงินธนาคารในประเทศไทย (Authenticity Verification) เพื่อแยกแยะสลิปจริงออกจากภาพที่สร้างโดย AI ภาพตัดต่อ หรือภาพที่ไม่เกี่ยวข้อง โดยเน้นการตรวจสอบการมีอยู่จริงของธุรกรรมในระบบธนาคาร (ไม่รวมถึงการตรวจสอบยอดเงินเข้าบัญชีร้านค้าหรือการป้องกันสลิปซ้ำ)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## ขอบเขตการทำงานหลัก (Core Scope)
 
-## Learn More
+* **ตรวจสอบความแท้จริงเท่านั้น:** รายงานผลเพียงว่าสลิปเป็น **ของจริง (Authentic)** หรือ **ไม่ใช่ของจริง (Not Authentic)**
+* **ส่งตรวจซ้ำได้ไม่จำกัด:** รองรับการอัปโหลดและตรวจสอบสลิปใบเดิมซ้ำได้ตลอดเวลา (ไม่มีระบบบล็อก `transRef` ซ้ำ)
+* **ไม่มีกฎการรับชำระเงิน:** ไม่ตรวจสอบชื่อบัญชีผู้รับ ยอดเงินขั้นต่ำ หรือช่วงเวลาโอนเงิน
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## สถาปัตยกรรมและแนวทางการพัฒนา (Architecture & Guidelines)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 1. ความปลอดภัยและการเชื่อมต่อ API (Backend Proxy & Security)
+* **ห้ามเรียก API ผู้ให้บริการโดยตรงจาก Frontend:** ห้ามเชื่อมต่อกับผู้ให้บริการตรวจสอบสลิป (เช่น SlipOK, EasySlip, Thunder) โดยตรงจากฝั่ง Client และห้ามเก็บ Secret API Keys ไว้ใน Repository
+* **ส่งข้อมูลผ่าน Proxy เท่านั้น:** ส่งรูปภาพหรือข้อมูล QR ที่ถอดรหัสแล้วไปยัง Backend หรือ Serverless Proxy ของระบบผ่านตัวแปร `SLIP_VERIFY_ENDPOINT` ใน `src/config/env.ts`
 
-## Deploy on Vercel
+### 2. การตรวจสอบเบื้องต้นฝั่ง Client (Client-Side Pre-Validation)
+* **ตรวจสอบไฟล์อัปโหลด:** รองรับเฉพาะไฟล์ภาพมาตรฐาน (`image/jpeg`, `image/png`, `image/webp`, `image/heic`, `image/heif`) และจำกัดขนาดไฟล์ไม่เกิน **5MB**
+* **อ่านค่า Mini QR ก่อนส่ง API:** ใช้ไลบรารีฝั่งเบราว์เซอร์ (เช่น `jsqr`, `html5-qrcode`, `zxing`) ถอดรหัส **Mini QR (มาตรฐาน EMVCo)** หากไม่พบ QR Code หรืออ่านค่าไม่ได้ ให้แจ้งเตือนผู้ใช้ทันทีโดยไม่ต้องยิง API
+* **ตรวจสอบโครงสร้าง Payload:** ตรวจสอบว่าข้อความใน QR Code มีรหัสธนาคารผู้ส่ง 3 หลัก (Sending Bank Code) และรหัสอ้างอิงธุรกรรม (Transaction Reference ID) ครบถ้วนก่อนส่งตรวจสอบกับระบบธนาคาร
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 3. เกณฑ์การยืนยันความถูกต้อง (Authenticity Validation)
+* **ยืนยันจากระบบธนาคาร:** อ้างอิงผลลัพธ์จาก API ที่เชื่อถือได้เพื่อยืนยันว่าธุรกรรมนั้นมีอยู่จริงในระบบธนาคาร ไม่ตัดสินจากหน้าตาของสลิปหรือการมีอยู่ของ QR Code เพียงอย่างเดียว
+* **ไม่มีการเก็บประวัติสลิปซ้ำ:** ไม่สร้างฐานข้อมูลหรือรายการตรวจสอบ `transRef` ที่เคยส่งเข้ามาแล้ว
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 4. ความเป็นส่วนตัวและส่วนติดต่อผู้ใช้ (Privacy & UX)
+* **ไม่บันทึกข้อมูลลง Browser Storage:** ห้ามบันทึกรูปภาพสลิปหรือข้อมูลส่วนบุคคลของผู้โอนลงใน `localStorage` หรือ `sessionStorage`
+* **ปิดบังข้อมูลสำคัญ (Data Masking):** แสดงเลขที่บัญชีธนาคารแบบปิดบังบางส่วนบนหน้าจอ (เช่น `xxx-x-x1234-x`)
+* **ใช้สีสื่อความหมายตามมาตรฐาน (Semantic Colors):**
+  * `emerald` — ตรวจสอบสำเร็จ / สลิปจริง (Verified / Valid)
+  * `rose` — ไม่ถูกต้อง / ไม่ใช่สลิปจริง (Invalid)
+  * `amber` — กำลังตรวจสอบ (Pending / Processing)
+* **แจ้งข้อผิดพลาดชัดเจน:** แสดงข้อความแจ้งเตือนที่ตรงตามสาเหตุ เช่น *ไม่พบ QR Code ในรูปภาพ*, *ไม่สามารถอ่านค่า QR Code ได้* หรือ *ไม่สามารถยืนยันได้ว่ารูปภาพนี้เป็นสลิปโอนเงิน* (ห้ามแสดงข้อความแจ้งเตือนสลิปซ้ำ)
+
+---
+
+## รายการตรวจสอบก่อนส่งมอบ (Verification Checklist)
+
+- [ ] มีการตรวจสอบไฟล์และถอดรหัส QR Code ฝั่ง Client ก่อนส่งไปยืนยันธุรกรรมกับ Backend Proxy
+- [ ] สามารถอัปโหลดสลิปใบเดิมซ้ำได้โดยไม่ติดเงื่อนไขเช็กสลิปซ้ำ เช็กยอดเงิน หรือเช็กเวลา
+- [ ] เลขที่บัญชีถูกปิดบังบางส่วนบนหน้าจอ และไม่มีการเก็บข้อมูลสลิปลงใน Browser Storage
