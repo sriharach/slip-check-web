@@ -9,11 +9,11 @@ RUN yarn install --frozen-lockfile
 
 COPY . .
 
-ARG SLIP_VERIFY_ENDPOINT
-
-ENV SLIP_VERIFY_ENDPOINT=${SLIP_VERIFY_ENDPOINT}
-
 RUN yarn build
 
-FROM scratch AS export
-COPY --from=builder /app/out/ /out/
+FROM node:22.23.4-alpine
+COPY --from=builder /app/public ./public
+COPY --from=builder --chown=root:root /app/.next/standalone ./
+COPY --from=builder --chown=root:root /app/.next/static ./.next/static
+EXPOSE 3000
+CMD ["node", "server.js"]
