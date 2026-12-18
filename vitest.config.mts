@@ -10,7 +10,7 @@ export default defineConfig({
   test: {
     clearMocks: true,
     environment: 'jsdom',
-    include: ['src/hooks/**/*.test.ts?(x)', 'src/libs/**/*.test.ts?(x)'],
+    include: ['**/*.test.ts?(x)'],
     restoreMocks: true,
   },
 })

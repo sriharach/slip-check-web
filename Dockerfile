@@ -1,4 +1,4 @@
-FROM node:22.23.4-alpine as builder
+FROM node:22.23.4-alpine AS builder
 
 WORKDIR /app
 
@@ -9,11 +9,17 @@ RUN yarn install --frozen-lockfile
 
 COPY . .
 
-ARG SLIP_VERIFY_ENDPOINT
+ARG ENDPOINT
 
-ENV SLIP_VERIFY_ENDPOINT=${SLIP_VERIFY_ENDPOINT}
+ENV ENDPOINT=${ENDPOINT}
 
 RUN yarn build
 
-FROM scratch AS export
-COPY --from=builder /app/out/ /out/
+FROM node:22.23.4-alpine
+WORKDIR /app
+
+COPY --from=builder --chown=root:root /app/public/ ./public
+COPY --from=builder --chown=root:root /app/.next/standalone ./
+COPY --from=builder --chown=root:root /app/.next/static ./.next/static
+
+CMD ["node", "server.js"]
