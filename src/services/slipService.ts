@@ -20,7 +20,7 @@ export async function verifySlipRequest(
   payload: VerifySlipPayload,
 ): Promise<SlipVerificationData> {
   try {
-    // ยิงไปที่ baseURL (SLIP_VERIFY_ENDPOINT) โดยตรง หรือระบุ path เช่น '/verify' ตามที่หลังบ้านกำหนด
+    // ยิงไปที่ baseURL (ENDPOINT) โดยตรง หรือระบุ path เช่น '/verify' ตามที่หลังบ้านกำหนด
     const response = await apiClient.post<VerifySlipApiResponse>("/v1/slips/verify", payload);
     const result = response.data;
 

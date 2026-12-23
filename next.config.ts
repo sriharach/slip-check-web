@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   env: {
-    SLIP_VERIFY_ENDPOINT: process.env.SLIP_VERIFY_ENDPOINT ?? "",
+    ENDPOINT: process.env.ENDPOINT ?? "",
   },
   turbopack: {
     rules: {

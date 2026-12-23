@@ -9,7 +9,7 @@ The core feature of this application is **Thai bank slip authenticity verificati
 ## 1. Backend Proxy & API Security
 
 - **External Backend / Edge Proxy Only:** Never call third-party slip verification providers (e.g., SlipOK, EasySlip, Thunder) directly from the frontend, and never store their secret API keys in this repo.
-- **Proxy Communication:** Send slip images or decoded QR payloads only to our designated external backend or serverless proxy (configured via `SLIP_VERIFY_ENDPOINT` in `src/config/env.ts`), which securely holds API keys and verifies the slip against a trusted banking/slip verification provider. Do not reject a submission because its transaction reference was submitted before.
+- **Proxy Communication:** Send slip images or decoded QR payloads only to our designated external backend or serverless proxy (configured via `ENDPOINT` in `src/config/env.ts`), which securely holds API keys and verifies the slip against a trusted banking/slip verification provider. Do not reject a submission because its transaction reference was submitted before.
 
 ## 2. Client-Side QR & File Pre-Validation
 
