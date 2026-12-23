@@ -22,7 +22,7 @@ yarn dev
 
 ### 1. ความปลอดภัยและการเชื่อมต่อ API (Backend Proxy & Security)
 * **ห้ามเรียก API ผู้ให้บริการโดยตรงจาก Frontend:** ห้ามเชื่อมต่อกับผู้ให้บริการตรวจสอบสลิป (เช่น SlipOK, EasySlip, Thunder) โดยตรงจากฝั่ง Client และห้ามเก็บ Secret API Keys ไว้ใน Repository
-* **ส่งข้อมูลผ่าน Proxy เท่านั้น:** ส่งรูปภาพหรือข้อมูล QR ที่ถอดรหัสแล้วไปยัง Backend หรือ Serverless Proxy ของระบบผ่านตัวแปร `SLIP_VERIFY_ENDPOINT` ใน `src/config/env.ts`
+* **ส่งข้อมูลผ่าน Proxy เท่านั้น:** ส่งรูปภาพหรือข้อมูล QR ที่ถอดรหัสแล้วไปยัง Backend หรือ Serverless Proxy ของระบบผ่านตัวแปร `ENDPOINT` ใน `src/config/env.ts`
 
 ### 2. การตรวจสอบเบื้องต้นฝั่ง Client (Client-Side Pre-Validation)
 * **ตรวจสอบไฟล์อัปโหลด:** รองรับเฉพาะไฟล์ภาพมาตรฐาน (`image/jpeg`, `image/png`, `image/webp`, `image/heic`, `image/heif`) และจำกัดขนาดไฟล์ไม่เกิน **5MB**
